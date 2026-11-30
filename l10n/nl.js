@@ -14,11 +14,11 @@ OC.L10N.register(
     "Creation" : "Creatie",
     "Last modification" : "Laatste wijziging",
     "An error occurred while changing the setting" : "Er is een fout opgetreden tijdens het wijzigen van de instelling.",
-    "Define if files tagged with a specific tag should be deleted automatically after some time. This is useful for confidential documents." : "Instellen of bestanden die zijn getagd met een specifieke tag na een bepaalde tijd automatisch moeten worden verwijderd. Dit is zinvol voor vertrouwelijke documenten.",
+    "Define if files tagged with a specific tag should be deleted automatically after some time. This is useful for confidential documents." : "Stel in of bestanden met een specifiek label na enige tijd automatisch moeten worden verwijderd. Dit is handig voor vertrouwelijke documenten.",
     "Retention time" : "Bewaartijd",
     "Create" : "Aanmaken",
     "_%n day_::_%n days_" : ["%n dag","%n dagen"],
-    "_%n week_::_%n weeks_" : ["%n week","weken"],
-    "Failed to load tags" : "Kon tags niet laden"
+    "_%n week_::_%n weeks_" : ["%n week","%n weken"],
+    "Failed to load tags" : "Kon labels niet laden"
 },
 "nplurals=2; plural=(n != 1);");
