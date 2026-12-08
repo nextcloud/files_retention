@@ -13,6 +13,7 @@ OC.L10N.register(
     "Years" : "Anys",
     "Creation" : "Creació",
     "Last modification" : "Última modificació",
+    "Time units" : "Unitats de temps",
     "Number of days, weeks, months or years after which the files should be deleted" : "Nombre de dies, setmanes, mesos o anys després dels quals s'han de suprimir els fitxers",
     "Create new retention rule" : "Creació d'una nova regla de retenció",
     "An error occurred while loading the existing retention rules" : "S'ha produït un error en carregar les regles de retenció existents",
