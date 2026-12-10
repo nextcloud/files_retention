@@ -8,14 +8,17 @@ declare(strict_types=1);
 
 namespace OCA\Files_Retention\Tests\Controller;
 
+use OCA\Files_Retention\AuditLog\Operation;
 use OCA\Files_Retention\BackgroundJob\RetentionJob;
 use OCA\Files_Retention\Constants;
 use OCA\Files_Retention\Controller\APIController;
 use OCA\Files_Retention\Service\RetentionService;
 use OCP\AppFramework\Http;
 use OCP\BackgroundJob\IJobList;
+use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IDBConnection;
 use OCP\IRequest;
+use OCP\Log\Audit\CriticalActionPerformedEvent;
 use OCP\SystemTag\ISystemTagManager;
 use OCP\SystemTag\TagNotFoundException;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -29,6 +32,7 @@ class APIControllerTest extends \Test\TestCase {
 	private IDBConnection $db;
 	private ISystemTagManager&MockObject $tagManager;
 	private IJobList&MockObject $jobList;
+	private IEventDispatcher&MockObject $eventDispatcher;
 
 	private APIController $api;
 
@@ -39,7 +43,8 @@ class APIControllerTest extends \Test\TestCase {
 		$this->db = \OCP\Server::get(IDBConnection::class);
 		$this->tagManager = $this->createMock(ISystemTagManager::class);
 		$this->jobList = $this->createMock(IJobList::class);
-		$retentionService = new RetentionService($this->db, $this->tagManager, $this->jobList);
+		$this->eventDispatcher = $this->createMock(IEventDispatcher::class);
+		$retentionService = new RetentionService($this->db, $this->tagManager, $this->jobList, $this->eventDispatcher);
 
 		$this->api = new APIController(
 			$this->appName,
@@ -85,6 +90,13 @@ class APIControllerTest extends \Test\TestCase {
 			->method('add')
 			->with(RetentionJob::class, ['tag' => '42']);
 
+		$events = [];
+		$this->eventDispatcher->expects($this->once())
+			->method('dispatchTyped')
+			->willReturnCallback(static function (CriticalActionPerformedEvent $event) use (&$events): void {
+				$events[] = $event;
+			});
+
 		$response = $this->api->addRetention(42, Constants::UNIT_MONTH, 1);
 
 		$qb = $this->db->getQueryBuilder();
@@ -108,6 +120,15 @@ class APIControllerTest extends \Test\TestCase {
 			'hasJob' => true,
 		];
 		$this->assertSame($expected, $response->getData());
+
+		$this->assertSame(Operation::RuleCreated->value, $events[0]->getOperation());
+		$this->assertSame([
+			'ruleId' => (int)$data['id'],
+			'tagId' => 42,
+			'timeUnit' => Constants::UNIT_MONTH,
+			'timeAmount' => 1,
+			'timeAfter' => 0,
+		], $events[0]->getParameters());
 	}
 
 	public function testAddRetentionTwice(): void {
@@ -123,6 +144,9 @@ class APIControllerTest extends \Test\TestCase {
 	}
 
 	public function testDeleteRetentionNotFound(): void {
+		$this->eventDispatcher->expects($this->never())
+			->method('dispatchTyped');
+
 		$response = $this->api->deleteRetention(42);
 
 		$this->assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
@@ -142,9 +166,18 @@ class APIControllerTest extends \Test\TestCase {
 			->method('remove')
 			->with(RetentionJob::class, ['tag' => 42]);
 
+		$events = [];
+		$this->eventDispatcher->expects($this->once())
+			->method('dispatchTyped')
+			->willReturnCallback(static function (CriticalActionPerformedEvent $event) use (&$events): void {
+				$events[] = $event;
+			});
+
 		$response = $this->api->deleteRetention($id);
 
 		$this->assertSame(Http::STATUS_NO_CONTENT, $response->getStatus());
+		$this->assertSame(Operation::RuleDeleted->value, $events[0]->getOperation());
+		$this->assertSame(['ruleId' => $id, 'tagId' => 42], $events[0]->getParameters());
 	}
 
 	public static function dataGetRetentions(): array {

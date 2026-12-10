@@ -8,11 +8,13 @@ declare(strict_types=1);
 
 namespace OCA\Files_Retention;
 
+use OCA\Files_Retention\AuditLog\Operation;
 use OCA\Files_Retention\Event\AddRetentionRuleEvent;
 use OCA\Files_Retention\Event\DeleteRetentionRuleEvent;
 use OCA\Files_Retention\Service\RetentionService;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\EventDispatcher\Event;
+use OCP\EventDispatcher\IEventDispatcher;
 use OCP\EventDispatcher\IEventListener;
 use OCP\IDBConnection;
 use OCP\SystemTag\ISystemTag;
@@ -27,6 +29,7 @@ class EventListener implements IEventListener {
 		private readonly IDBConnection $db,
 		private readonly LoggerInterface $logger,
 		private readonly RetentionService $retentionService,
+		private readonly IEventDispatcher $eventDispatcher,
 	) {
 	}
 
@@ -57,6 +60,10 @@ class EventListener implements IEventListener {
 
 		if ($deleted) {
 			$this->logger->info('Deleting retention rule for tag #' . $tag->getId() . ' because the tag is deleted');
+			$this->eventDispatcher->dispatchTyped(Operation::RuleDeleted->event(
+				'Retention rule for tag %s was deleted because the tag was deleted',
+				['tagId' => $tag->getId()],
+			));
 		}
 	}
 }

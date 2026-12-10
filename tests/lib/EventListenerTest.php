@@ -25,12 +25,15 @@ declare(strict_types=1);
 
 namespace OCA\Files_Retention\Tests;
 
+use OCA\Files_Retention\AuditLog\Operation;
 use OCA\Files_Retention\Constants;
 use OCA\Files_Retention\Event\AddRetentionRuleEvent;
 use OCA\Files_Retention\Event\DeleteRetentionRuleEvent;
 use OCA\Files_Retention\EventListener;
 use OCA\Files_Retention\Service\RetentionService;
+use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IDBConnection;
+use OCP\Log\Audit\CriticalActionPerformedEvent;
 use OCP\SystemTag\ISystemTagManager;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -42,6 +45,7 @@ class EventListenerTest extends \Test\TestCase {
 	private LoggerInterface&MockObject $logger;
 	private ISystemTagManager $tagManager;
 	private RetentionService $retentionService;
+	private IEventDispatcher&MockObject $eventDispatcher;
 
 	protected function setUp(): void {
 		parent::setUp();
@@ -50,6 +54,7 @@ class EventListenerTest extends \Test\TestCase {
 		$this->logger = $this->createMock(LoggerInterface::class);
 		$this->tagManager = \OCP\Server::get(ISystemTagManager::class);
 		$this->retentionService = \OCP\Server::get(RetentionService::class);
+		$this->eventDispatcher = $this->createMock(IEventDispatcher::class);
 	}
 
 	protected function tearDown(): void {
@@ -74,7 +79,7 @@ class EventListenerTest extends \Test\TestCase {
 		$tag = $this->tagManager->createTag(self::getUniqueID('foo'), true, true);
 		$event = new AddRetentionRuleEvent((int)$tag->getId(), 0, 1, 0);
 
-		$eventListener = new EventListener($this->db, $this->logger, $this->retentionService);
+		$eventListener = new EventListener($this->db, $this->logger, $this->retentionService, $this->eventDispatcher);
 		$eventListener->handle($event);
 
 		$this->assertNotNull($event->getId());
@@ -96,7 +101,7 @@ class EventListenerTest extends \Test\TestCase {
 		$ruleId = $this->addTag((int)$tag->getId(), 1, Constants::UNIT_DAY);
 		$event = new DeleteRetentionRuleEvent($ruleId);
 
-		$eventListener = new EventListener($this->db, $this->logger, $this->retentionService);
+		$eventListener = new EventListener($this->db, $this->logger, $this->retentionService, $this->eventDispatcher);
 		$eventListener->handle($event);
 
 		$this->assertEquals(true, $event->isSuccessful());
@@ -116,7 +121,14 @@ class EventListenerTest extends \Test\TestCase {
 		$this->tagManager->deleteTags($tag->getId());
 		$this->addTag((int)$tag->getId(), 1, Constants::UNIT_DAY);
 
-		$eventListener = new EventListener($this->db, $this->logger, $this->retentionService);
+		$events = [];
+		$this->eventDispatcher->expects($this->once())
+			->method('dispatchTyped')
+			->willReturnCallback(static function (CriticalActionPerformedEvent $event) use (&$events): void {
+				$events[] = $event;
+			});
+
+		$eventListener = new EventListener($this->db, $this->logger, $this->retentionService, $this->eventDispatcher);
 		self::invokePrivate($eventListener, 'tagDeleted', [$tag]);
 
 		$qb = $this->db->getQueryBuilder();
@@ -127,5 +139,7 @@ class EventListenerTest extends \Test\TestCase {
 		$cursor->closeCursor();
 
 		$this->assertCount(0, $data);
+		$this->assertSame(Operation::RuleDeleted->value, $events[0]->getOperation());
+		$this->assertSame(['tagId' => $tag->getId()], $events[0]->getParameters());
 	}
 }
