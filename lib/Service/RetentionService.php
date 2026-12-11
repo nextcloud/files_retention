@@ -8,9 +8,11 @@ declare(strict_types=1);
 
 namespace OCA\Files_Retention\Service;
 
+use OCA\Files_Retention\AuditLog\Operation;
 use OCA\Files_Retention\BackgroundJob\RetentionJob;
 use OCA\Files_Retention\Exception\AddRuleException;
 use OCP\BackgroundJob\IJobList;
+use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IDBConnection;
 use OCP\SystemTag\ISystemTagManager;
 use OCP\SystemTag\TagNotFoundException;
@@ -21,6 +23,7 @@ class RetentionService {
 		private readonly IDBConnection $db,
 		private readonly ISystemTagManager $tagManager,
 		private readonly IJobList $jobList,
+		private readonly IEventDispatcher $eventDispatcher,
 	) {
 	}
 
@@ -72,6 +75,17 @@ class RetentionService {
 		//Insert cronjob
 		$this->jobList->add(RetentionJob::class, ['tag' => $tagId]);
 
+		$this->eventDispatcher->dispatchTyped(Operation::RuleCreated->event(
+			'Retention rule %s was created for tag %s (time unit %s, amount %s, after %s)',
+			[
+				'ruleId' => $id,
+				'tagId' => $tagId,
+				'timeUnit' => $timeUnit,
+				'timeAmount' => $timeAmount,
+				'timeAfter' => $timeAfter,
+			],
+		));
+
 		return $id;
 	}
 
@@ -102,6 +116,11 @@ class RetentionService {
 
 		// Remove cronjob
 		$this->jobList->remove(RetentionJob::class, ['tag' => (int)$data['tag_id']]);
+
+		$this->eventDispatcher->dispatchTyped(Operation::RuleDeleted->event(
+			'Retention rule %s for tag %s was deleted',
+			['ruleId' => $id, 'tagId' => (int)$data['tag_id']],
+		));
 
 		return true;
 	}

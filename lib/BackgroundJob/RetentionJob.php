@@ -11,10 +11,12 @@ namespace OCA\Files_Retention\BackgroundJob;
 use Exception;
 use OC\Files\Filesystem;
 use OCA\Files_Retention\AppInfo\Application;
+use OCA\Files_Retention\AuditLog\Operation;
 use OCA\Files_Retention\Constants;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\IJobList;
 use OCP\BackgroundJob\TimedJob;
+use OCP\EventDispatcher\IEventDispatcher;
 use OCP\Files\Config\ICachedMountFileInfo;
 use OCP\Files\Config\IUserMountCache;
 use OCP\Files\IRootFolder;
@@ -41,6 +43,7 @@ class RetentionJob extends TimedJob {
 		private readonly LoggerInterface $logger,
 		private readonly NotificationManager $notificationManager,
 		private readonly IConfig $config,
+		private readonly IEventDispatcher $eventDispatcher,
 	) {
 		parent::__construct($timeFactory);
 		// Run once a day
@@ -101,6 +104,7 @@ class RetentionJob extends TimedJob {
 		}
 
 		$timeAfter = (int)$data['time_after'];
+		$ruleId = (int)$data['id'];
 
 		$offset = '';
 		$limit = 1000;
@@ -119,7 +123,7 @@ class RetentionJob extends TimedJob {
 					continue;
 				}
 
-				$deleted = $this->expireNode($node, $deleteBefore, $timeAfter);
+				$deleted = $this->expireNode($node, $deleteBefore, $timeAfter, $ruleId);
 
 				if ($notifyDayBefore && !$deleted) {
 					$this->notifyNode($node, $notifyBefore, $timeAfter);
@@ -211,13 +215,19 @@ class RetentionJob extends TimedJob {
 		return $time;
 	}
 
-	private function expireNode(Node $node, \DateTime $deleteBefore, int $timeAfter): bool {
+	private function expireNode(Node $node, \DateTime $deleteBefore, int $timeAfter, int $ruleId): bool {
 		$time = $this->getDateFromNode($node, $timeAfter);
 
 		if ($time < $deleteBefore) {
 			$this->logger->debug('Expiring file ' . $node->getId());
 			try {
+				$fileId = $node->getId();
+				$owner = $node->getOwner()?->getUID();
 				$node->delete();
+				$this->eventDispatcher->dispatchTyped(Operation::FileExpired->event(
+					'File %s of user %s was deleted by retention rule %s',
+					['fileId' => $fileId, 'owner' => $owner, 'ruleId' => $ruleId],
+				));
 				return true;
 			} catch (Exception $e) {
 				$this->logger->debug($e->getMessage(), [

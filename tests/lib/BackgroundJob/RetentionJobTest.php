@@ -8,10 +8,12 @@ declare(strict_types=1);
 
 namespace OCA\Files_Retention\Tests\BackgroundJob;
 
+use OCA\Files_Retention\AuditLog\Operation;
 use OCA\Files_Retention\BackgroundJob\RetentionJob;
 use OCA\Files_Retention\Constants;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\IJobList;
+use OCP\EventDispatcher\IEventDispatcher;
 use OCP\Files\Config\ICachedMountFileInfo;
 use OCP\Files\Config\IUserMountCache;
 use OCP\Files\IRootFolder;
@@ -21,6 +23,7 @@ use OCP\Files\NotPermittedException;
 use OCP\IConfig;
 use OCP\IDBConnection;
 use OCP\IUser;
+use OCP\Log\Audit\CriticalActionPerformedEvent;
 use OCP\Notification\IManager;
 use OCP\SystemTag\ISystemTagManager;
 use OCP\SystemTag\ISystemTagObjectMapper;
@@ -40,6 +43,7 @@ class RetentionJobTest extends TestCase {
 	private IRootFolder&MockObject $rootFolder;
 	private ITimeFactory&MockObject $timeFactory;
 	private IJobList&MockObject $jobList;
+	private IEventDispatcher&MockObject $eventDispatcher;
 	private RetentionJob $retentionJob;
 	private int $timestampbase;
 
@@ -55,6 +59,7 @@ class RetentionJobTest extends TestCase {
 		$this->rootFolder = $this->createMock(IRootFolder::class);
 		$this->timeFactory = $this->createMock(ITimeFactory::class);
 		$this->jobList = $this->createMock(IJobList::class);
+		$this->eventDispatcher = $this->createMock(IEventDispatcher::class);
 
 		$this->timeFactory->method('getTime')->willReturn($this->timestampbase);
 
@@ -68,7 +73,8 @@ class RetentionJobTest extends TestCase {
 			$this->jobList,
 			$this->createMock(LoggerInterface::class),
 			$this->createMock(IManager::class),
-			$this->createMock(IConfig::class)
+			$this->createMock(IConfig::class),
+			$this->eventDispatcher,
 		);
 	}
 
@@ -80,7 +86,7 @@ class RetentionJobTest extends TestCase {
 		parent::tearDown();
 	}
 
-	private function addTag(int $tagId, int $timeunit, int $timeamount, int $timeafter = 0): void {
+	private function addTag(int $tagId, int $timeunit, int $timeamount, int $timeafter = 0): int {
 		$qb = $this->db->getQueryBuilder();
 		$qb->insert('retention')
 			->setValue('tag_id', $qb->createNamedParameter($tagId))
@@ -88,6 +94,8 @@ class RetentionJobTest extends TestCase {
 			->setValue('time_amount', $qb->createNamedParameter($timeamount))
 			->setValue('time_after', $qb->createNamedParameter($timeafter));
 		$qb->executeStatement();
+
+		return $qb->getLastInsertId();
 	}
 
 	public static function dataDeleteTest(): array {
@@ -128,7 +136,7 @@ class RetentionJobTest extends TestCase {
 
 	#[DataProvider('dataDeleteTest')]
 	public function testDeleteFile(array $retentionTime, array $fileTime, bool $delete, int $after): void {
-		$this->addTag(42, $retentionTime[1], $retentionTime[0], $after);
+		$ruleId = $this->addTag(42, $retentionTime[1], $retentionTime[0], $after);
 
 		$this->tagMapper->expects($this->once())
 			->method('getObjectIdsForTags')
@@ -185,15 +193,34 @@ class RetentionJobTest extends TestCase {
 		$node->method('isDeletable')
 			->willReturn(true);
 
+		$node->method('getId')
+			->willReturn(1337);
+
+		$node->method('getOwner')
+			->willReturn($user);
+
+		$events = [];
 		if ($delete) {
 			$node->expects($this->once())
 				->method('delete');
+			$this->eventDispatcher->expects($this->once())
+				->method('dispatchTyped')
+				->willReturnCallback(static function (CriticalActionPerformedEvent $event) use (&$events): void {
+					$events[] = $event;
+				});
 		} else {
 			$node->expects($this->never())
 				->method('delete');
+			$this->eventDispatcher->expects($this->never())
+				->method('dispatchTyped');
 		}
 
 		$this->retentionJob->run(['tag' => 42]);
+
+		if ($delete) {
+			$this->assertSame(Operation::FileExpired->value, $events[0]->getOperation());
+			$this->assertSame(['fileId' => 1337, 'owner' => 'admin', 'ruleId' => $ruleId], $events[0]->getParameters());
+		}
 	}
 
 	public function testInvalidTag(): void {
@@ -282,6 +309,9 @@ class RetentionJobTest extends TestCase {
 
 		$node->method('isDeletable')
 			->willReturn(true);
+
+		$this->eventDispatcher->expects($this->never())
+			->method('dispatchTyped');
 
 		$this->retentionJob->run(['tag' => 42]);
 	}
