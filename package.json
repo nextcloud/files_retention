@@ -38,7 +38,7 @@
     "@nextcloud/typings": "^1.10.0",
     "@nextcloud/webpack-vue-config": "^7.1.0",
     "eslint": "^10.17.0",
-    "ts-loader": "^9.6.2",
+    "ts-loader": "^10.0.0",
     "typescript": "^5.9.3"
   },
   "engines": {
