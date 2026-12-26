@@ -37,5 +37,9 @@ namespace OC\Files {
         static public bool $loaded;
 
         static public function init(\OCP\IUser|string|null $user, string $root): bool {}
+
+        static public function getRoot(): ?string {}
+
+        static public function tearDown(): void {}
     }
 }

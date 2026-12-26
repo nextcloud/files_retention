@@ -8,6 +8,7 @@ declare(strict_types=1);
 
 namespace OCA\Files_Retention\Tests\BackgroundJob;
 
+use OC\Files\Filesystem;
 use OCA\Files_Retention\AuditLog\Operation;
 use OCA\Files_Retention\BackgroundJob\RetentionJob;
 use OCA\Files_Retention\Constants;
@@ -23,6 +24,7 @@ use OCP\Files\NotPermittedException;
 use OCP\IConfig;
 use OCP\IDBConnection;
 use OCP\IUser;
+use OCP\IUserManager;
 use OCP\Log\Audit\CriticalActionPerformedEvent;
 use OCP\Notification\IManager;
 use OCP\SystemTag\ISystemTagManager;
@@ -516,5 +518,68 @@ class RetentionJobTest extends TestCase {
 			->willReturn([]);
 
 		$this->retentionJob->run(['tag' => 42]);
+	}
+
+	public function testExpireSetsUpFilesystemForEachOwner(): void {
+		$this->addTag(42, 1, Constants::UNIT_DAY);
+
+		$userManager = \OCP\Server::get(IUserManager::class);
+		$users = ['retention_owner_a', 'retention_owner_b', 'retention_owner_c'];
+		foreach ($users as $uid) {
+			$userManager->get($uid)?->delete();
+			$userManager->createUser($uid, 'password');
+		}
+
+		$fileIds = [101, 102, 103];
+		$this->tagMapper->expects($this->once())
+			->method('getObjectIdsForTags')
+			->with(42, 'files')
+			->willReturn($fileIds);
+
+		$mountPoints = [];
+		$userFolders = [];
+		$rootsAtDelete = [];
+		$old = $this->timestampbase - 2 * 24 * 60 * 60;
+		foreach ($users as $i => $uid) {
+			$mountPoint = $this->createMock(ICachedMountFileInfo::class);
+			$user = $this->createMock(IUser::class);
+			$user->method('getUID')->willReturn($uid);
+			$mountPoint->method('getUser')->willReturn($user);
+			$mountPoints[$fileIds[$i]] = [$mountPoint];
+
+			$node = $this->createMock(Node::class);
+			$node->method('isDeletable')->willReturn(true);
+			$node->method('getId')->willReturn($fileIds[$i]);
+			$node->method('getMTime')->willReturn($old);
+			$node->method('getUploadTime')->willReturn($old);
+			$node->method('getOwner')->willReturn($userManager->get($uid));
+			$node->expects($this->once())
+				->method('delete')
+				->willReturnCallback(static function () use (&$rootsAtDelete, $uid): void {
+					$rootsAtDelete[$uid] = Filesystem::getRoot();
+				});
+
+			$userFolder = $this->createMock(IUserFolder::class);
+			$userFolder->method('getById')->with($fileIds[$i])->willReturn([$node]);
+			$userFolders[] = [$uid, $userFolder];
+		}
+
+		$this->userMountCache->method('getMountsForFileId')
+			->willReturnCallback(static fn (int $fileId): array => $mountPoints[$fileId]);
+		$this->rootFolder->method('getUserFolder')
+			->willReturnMap($userFolders);
+
+		Filesystem::tearDown();
+		$this->retentionJob->run(['tag' => 42]);
+
+		$this->assertSame([
+			'retention_owner_a' => '/retention_owner_a/files',
+			'retention_owner_b' => '/retention_owner_b/files',
+			'retention_owner_c' => '/retention_owner_c/files',
+		], $rootsAtDelete);
+
+		foreach ($users as $uid) {
+			$userManager->get($uid)?->delete();
+		}
 	}
 }
