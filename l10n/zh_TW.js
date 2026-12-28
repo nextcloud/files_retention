@@ -34,7 +34,7 @@ OC.L10N.register(
     "From date of" : "從日期",
     "Create" : "新增",
     "Notify owner a day before a file is automatically deleted" : "在檔案被自動刪除的前一天通知擁有者",
-    "_%n day_::_%n days_" : ["%n天"],
+    "_%n day_::_%n days_" : ["%n 天"],
     "_%n week_::_%n weeks_" : ["%n週"],
     "_%n month_::_%n months_" : ["%n月"],
     "_%n year_::_%n years_" : ["%n年"],

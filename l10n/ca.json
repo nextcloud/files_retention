@@ -4,7 +4,7 @@
     "Your systems retention rules will delete this file within 24 hours." : "Les regles de retenció de sistemes suprimiran aquest fitxer en un termini de 24 hores.",
     "Retention" : "Retenció",
     "This application allows for automatic deletion of files after a given time." : "Aquesta aplicació permet l'eliminació automàtica dels fitxers després d'un temps determinat.",
-    "An app for Nextcloud to control automatic deletion of files after a given time.\nOptionally the users can be informed the day before." : "Una aplicació per a Nextcloud per controlar l'eliminació automàtica de fitxers després d'un temps determinat.\nOpcionalment els usuaris poden ser informats el dia abans.",
+    "An app for Nextcloud to control automatic deletion of files after a given time.\nOptionally the users can be informed the day before." : "Una aplicació del Nextcloud per a controlar l'eliminació automàtica de fitxers després d'un temps determinat.\nOpcionalment els usuaris poden ser informats el dia abans.",
     "Days" : "Dies",
     "Weeks" : "Setmanes",
     "Months" : "Mesos",
