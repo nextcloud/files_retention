@@ -2,7 +2,7 @@ OC.L10N.register(
     "files_retention",
     {
     "Files retention" : "Filgallring",
-    "{file} will be removed in 24 hours" : "{file} kommer att tas bort inom 24 timmar",
+    "{file} will be removed in 24 hours" : "{file} kommer att tas bort om 24 timmar",
     "Your systems retention rules will delete this file within 24 hours." : "Systemets gallringsregler tar bort den här filen inom 24 timmar.",
     "Retention" : "Lagringstid",
     "This application allows for automatic deletion of files after a given time." : "Den här appen gör det möjligt att automatiskt ta bort filer efter en angiven tidsperiod.",
@@ -14,7 +14,7 @@ OC.L10N.register(
     "Creation" : "Skapandedatum",
     "Last modification" : "Senaste ändringsdatum",
     "Time units" : "Tidsenheter",
-    "Number of days, weeks, months or years after which the files should be deleted" : "Antal dagar, veckor, månader eller år innan filerna ska tas bort",
+    "Number of days, weeks, months or years after which the files should be deleted" : "Antal dagar, veckor, månader eller år som ska gå innan filerna tas bort",
     "Create new retention rule" : "Skapa en ny gallringsregel",
     "An error occurred while loading the existing retention rules" : "Ett fel uppstod när de befintliga gallringsreglerna lästes in",
     "Users are now notified one day before a file or folder is being deleted" : "Användarna får nu en avisering en dag innan en fil eller mapp tas bort",
