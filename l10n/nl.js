@@ -2,15 +2,15 @@ OC.L10N.register(
     "files_retention",
     {
     "Files retention" : "Bewaartermijn van bestanden",
-    "{file} will be removed in 24 hours" : "{file} zal over 24 uur worden verwijderd",
-    "Your systems retention rules will delete this file within 24 hours." : "De bewaartermijninstellingen van je systeem zullen dit bestand binnen 24 uur verwijderen.",
+    "{file} will be removed in 24 hours" : "{file} wordt over 24 uur verwijderd",
+    "Your systems retention rules will delete this file within 24 hours." : "De bewaarregels van je systeem verwijderen dit bestand binnen 24 uur.",
     "Retention" : "Bewaartermijn",
-    "This application allows for automatic deletion of files after a given time." : "Deze applicatie kan bestanden automatisch na een bepaalde tijd verwijderen.",
+    "This application allows for automatic deletion of files after a given time." : "Met deze app kunnen bestanden na een bepaalde tijd automatisch worden verwijderd.",
     "An app for Nextcloud to control automatic deletion of files after a given time.\nOptionally the users can be informed the day before." : "Een Nextcloud-app om het automatisch verwijderen van bestanden na een bepaalde tijd te regelen.\nOptioneel kunnen de gebruikers de dag ervoor worden geïnformeerd.",
     "Days" : "Dagen",
     "Weeks" : "Weken",
     "Months" : "Maanden",
-    "Years" : "Jaar",
+    "Years" : "Jaren",
     "Creation" : "Gemaakt op",
     "Last modification" : "Laatste wijziging",
     "Time units" : "Tijdseenheden",
@@ -30,7 +30,7 @@ OC.L10N.register(
     "File retention & automatic deletion" : "Bewaarbeleid en automatisch verwijderen van bestanden",
     "Define if files tagged with a specific tag should be deleted automatically after some time. This is useful for confidential documents." : "Stel in of bestanden met een specifiek label na enige tijd automatisch moeten worden verwijderd. Dit is handig voor vertrouwelijke documenten.",
     "Files tagged with" : "Bestanden met label",
-    "Retention time" : "Bewaartijd",
+    "Retention time" : "Bewaartermijn",
     "From date of" : "Vanaf datum van",
     "Create" : "Maken",
     "Notify owner a day before a file is automatically deleted" : "Eigenaar een dag voordat een bestand automatisch wordt verwijderd een melding sturen",
@@ -40,6 +40,6 @@ OC.L10N.register(
     "_%n year_::_%n years_" : ["%n jaar","%n jaar"],
     "Delete retention rule for tag {tagName}" : "Bewaarregel voor label {tagName} verwijderen",
     "Retention rule for tag {tagName} has been deleted" : "Bewaarregel voor label {tagName} is verwijderd",
-    "Failed to load tags" : "Kon labels niet laden"
+    "Failed to load tags" : "Kan labels niet laden"
 },
 "nplurals=2; plural=(n != 1);");
