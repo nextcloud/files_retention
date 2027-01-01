@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: Joas Schilling <coding@schilljs.com>
  * SPDX-License-Identifier: AGPL-3.0-only
  */
