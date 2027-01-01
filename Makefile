@@ -80,6 +80,7 @@ appstore: dev-setup build-js-production
 	--exclude=/package.json \
 	--exclude=/package-lock.json \
 	--exclude=/psalm.xml \
+	--exclude=/rector.php \
 	--exclude=/README.md \
 	--exclude=/screenshots \
 	--exclude=/src \
