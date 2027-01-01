@@ -10,7 +10,7 @@ namespace OCA\Files_Retention\Migration;
 
 use Closure;
 use OCP\DB\ISchemaWrapper;
-use OCP\DB\Types;
+use OCP\DB\Schema\ColumnType;
 use OCP\Migration\IOutput;
 use OCP\Migration\SimpleMigrationStep;
 
@@ -29,20 +29,20 @@ class Version010700Date20191125104957 extends SimpleMigrationStep {
 
 		if (!$schema->hasTable('retention')) {
 			$table = $schema->createTable('retention');
-			$table->addColumn('id', Types::INTEGER, [
+			$table->addColumn('id', ColumnType::Integer, [
 				'autoincrement' => true,
 				'notnull' => true,
 				'length' => 4,
 			]);
-			$table->addColumn('tag_id', Types::INTEGER, [
+			$table->addColumn('tag_id', ColumnType::Integer, [
 				'notnull' => true,
 				'length' => 4,
 			]);
-			$table->addColumn('time_unit', Types::INTEGER, [
+			$table->addColumn('time_unit', ColumnType::Integer, [
 				'notnull' => true,
 				'length' => 4,
 			]);
-			$table->addColumn('time_amount', Types::SMALLINT, [
+			$table->addColumn('time_amount', ColumnType::Smallint, [
 				'notnull' => true,
 				'length' => 1,
 			]);

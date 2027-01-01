@@ -20,7 +20,7 @@ use OCP\Files\IRootFolder;
 use OCP\Files\IUserFolder;
 use OCP\Files\Node;
 use OCP\Files\NotPermittedException;
-use OCP\IConfig;
+use OCP\IAppConfig;
 use OCP\IDBConnection;
 use OCP\IUser;
 use OCP\Log\Audit\CriticalActionPerformedEvent;
@@ -73,8 +73,8 @@ class RetentionJobTest extends TestCase {
 			$this->jobList,
 			$this->createMock(LoggerInterface::class),
 			$this->createMock(IManager::class),
-			$this->createMock(IConfig::class),
 			$this->eventDispatcher,
+			$this->createMock(IAppConfig::class),
 		);
 	}
 

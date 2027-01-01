@@ -23,7 +23,7 @@ use OCP\Files\IRootFolder;
 use OCP\Files\Node;
 use OCP\Files\NotFoundException;
 use OCP\Files\NotPermittedException;
-use OCP\IConfig;
+use OCP\IAppConfig;
 use OCP\IDBConnection;
 use OCP\Notification\IManager as NotificationManager;
 use OCP\SystemTag\ISystemTagManager;
@@ -42,8 +42,8 @@ class RetentionJob extends TimedJob {
 		private readonly IJobList $jobList,
 		private readonly LoggerInterface $logger,
 		private readonly NotificationManager $notificationManager,
-		private readonly IConfig $config,
 		private readonly IEventDispatcher $eventDispatcher,
+		private readonly IAppConfig $appConfig,
 	) {
 		parent::__construct($timeFactory);
 		// Run once a day
@@ -80,7 +80,7 @@ class RetentionJob extends TimedJob {
 			->where($qb->expr()->eq('tag_id', $qb->createNamedParameter($tag)));
 
 		$cursor = $qb->executeQuery();
-		$data = $cursor->fetch();
+		$data = $cursor->fetchAssociative();
 		$cursor->closeCursor();
 
 		if ($data === false) {
@@ -91,7 +91,7 @@ class RetentionJob extends TimedJob {
 		}
 
 		// Do we notify the user before
-		$notifyDayBefore = $this->config->getAppValue(Application::APP_ID, 'notify_before', 'no') === 'yes';
+		$notifyDayBefore = $this->appConfig->getValueBool(Application::APP_ID, 'notify_before');
 
 		// Calculate before date only once
 		$deleteBefore = $this->getBeforeDate((int)$data['time_unit'], (int)$data['time_amount']);
@@ -155,10 +155,10 @@ class RetentionJob extends TimedJob {
 		foreach ($mountPoints as $mountPoint) {
 			try {
 				return $this->getDeletableNodeFromMountPoint($mountPoint, $fileId);
-			} catch (NotPermittedException $e) {
+			} catch (NotPermittedException) {
 				// Check the next mount point
 				$this->logger->debug('Mount point ' . ($mountPoint->getMountId() ?? 'null') . ' has no delete permissions for file ' . $fileId);
-			} catch (NotFoundException $e) {
+			} catch (NotFoundException) {
 				// Already logged explicitly inside
 			}
 		}
