@@ -25,6 +25,8 @@
 		"openapi": "generate-spec",
 		"psalm": "psalm --no-cache",
 		"psalm:update-baseline": "psalm --threads=1 --update-baseline",
+		"rector:check": "rector --dry-run",
+		"rector": "rector && php-cs-fixer fix",
 		"test:unit": "vendor/bin/phpunit --colors=always -c tests/phpunit.xml --fail-on-warning --fail-on-risky --display-deprecations --display-phpunit-deprecations",
 		"post-install-cmd": [
 			"[ $COMPOSER_DEV_MODE -eq 0 ] || composer bin all install"

@@ -11,7 +11,7 @@ namespace OCA\Files_Retention\Tests\Settings;
 use OCA\Files_Retention\Settings\Admin;
 use OCP\AppFramework\Http\TemplateResponse;
 use OCP\AppFramework\Services\IInitialState;
-use OCP\IConfig;
+use OCP\IAppConfig;
 use OCP\IURLGenerator;
 use PHPUnit\Framework\MockObject\MockObject;
 use Test\TestCase;
@@ -19,7 +19,7 @@ use Test\TestCase;
 class AdminTest extends TestCase {
 	private IInitialState&MockObject $initialStateService;
 	private IURLGenerator&MockObject $url;
-	private IConfig&MockObject $config;
+	private IAppConfig&MockObject $appConfig;
 	private Admin $admin;
 
 	protected function setUp(): void {
@@ -27,8 +27,8 @@ class AdminTest extends TestCase {
 
 		$this->initialStateService = $this->createMock(IInitialState::class);
 		$this->url = $this->createMock(IURLGenerator::class);
-		$this->config = $this->createMock(IConfig::class);
-		$this->admin = new Admin($this->initialStateService, $this->url, $this->config);
+		$this->appConfig = $this->createMock(IAppConfig::class);
+		$this->admin = new Admin($this->initialStateService, $this->url, $this->appConfig);
 	}
 
 	public function testGetForm(): void {

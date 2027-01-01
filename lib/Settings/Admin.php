@@ -11,7 +11,7 @@ namespace OCA\Files_Retention\Settings;
 use OCA\Files_Retention\AppInfo\Application;
 use OCP\AppFramework\Http\TemplateResponse;
 use OCP\AppFramework\Services\IInitialState;
-use OCP\IConfig;
+use OCP\IAppConfig;
 use OCP\IURLGenerator;
 use OCP\Settings\ISettings;
 use OCP\Util;
@@ -20,7 +20,7 @@ class Admin implements ISettings {
 	public function __construct(
 		protected readonly IInitialState $initialState,
 		protected readonly IURLGenerator $url,
-		protected readonly IConfig $config,
+		protected readonly IAppConfig $appConfig,
 	) {
 	}
 
@@ -35,7 +35,7 @@ class Admin implements ISettings {
 
 		$this->initialState->provideInitialState(
 			'notify_before',
-			$this->config->getAppValue(Application::APP_ID, 'notify_before', 'no') === 'yes'
+			$this->appConfig->getValueBool(Application::APP_ID, 'notify_before')
 		);
 
 		return new TemplateResponse('files_retention', 'admin', [], '');

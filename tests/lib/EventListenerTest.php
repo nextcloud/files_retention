@@ -89,7 +89,7 @@ class EventListenerTest extends \Test\TestCase {
 			->from('retention')
 			->where($qb->expr()->eq('tag_id', $qb->createNamedParameter($tag->getId())));
 		$cursor = $qb->executeQuery();
-		$data = $cursor->fetchAll();
+		$data = $cursor->fetchAllAssociative();
 		$cursor->closeCursor();
 
 		$this->assertCount(1, $data);
@@ -110,7 +110,7 @@ class EventListenerTest extends \Test\TestCase {
 		$qb->select('*')
 			->from('retention');
 		$cursor = $qb->executeQuery();
-		$data = $cursor->fetchAll();
+		$data = $cursor->fetchAllAssociative();
 		$cursor->closeCursor();
 
 		$this->assertCount(0, $data);
@@ -135,7 +135,7 @@ class EventListenerTest extends \Test\TestCase {
 		$qb->select('*')
 			->from('retention');
 		$cursor = $qb->executeQuery();
-		$data = $cursor->fetchAll();
+		$data = $cursor->fetchAllAssociative();
 		$cursor->closeCursor();
 
 		$this->assertCount(0, $data);

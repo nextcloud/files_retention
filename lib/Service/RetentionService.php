@@ -55,7 +55,7 @@ class RetentionService {
 			->where($qb->expr()->eq('tag_id', $qb->createNamedParameter($tagId)))
 			->setMaxResults(1);
 		$cursor = $qb->executeQuery();
-		$data = $cursor->fetch();
+		$data = $cursor->fetchAssociative();
 		$cursor->closeCursor();
 
 		if ($data !== false) {
@@ -101,7 +101,7 @@ class RetentionService {
 			->where($qb->expr()->eq('id', $qb->createNamedParameter($id)))
 			->setMaxResults(1);
 		$cursor = $qb->executeQuery();
-		$data = $cursor->fetch();
+		$data = $cursor->fetchAssociative();
 		$cursor->closeCursor();
 
 		if ($data === false) {
@@ -138,7 +138,7 @@ class RetentionService {
 		$cursor = $qb->executeQuery();
 
 		$result = $tagIds = [];
-		while ($data = $cursor->fetch()) {
+		while ($data = $cursor->fetchAssociative()) {
 			$tagIds[] = (string)$data['tag_id'];
 			$hasJob = $this->jobList->has(RetentionJob::class, ['tag' => (int)$data['tag_id']]);
 			if (!$hasJob) {
@@ -159,7 +159,7 @@ class RetentionService {
 		try {
 			$this->tagManager->getTagsByIds($tagIds);
 		} catch (TagNotFoundException $e) {
-			$missingTags = array_map('intval', $e->getMissingTags());
+			$missingTags = array_map(intval(...), $e->getMissingTags());
 
 			$result = array_values(array_filter($result, static function (array $rule) use ($missingTags): bool {
 				return !in_array($rule['tagid'], $missingTags, true);

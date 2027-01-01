@@ -103,7 +103,7 @@ class APIControllerTest extends \Test\TestCase {
 		$qb->select('*')
 			->from('retention');
 		$cursor = $qb->executeQuery();
-		$data = $cursor->fetchAll();
+		$data = $cursor->fetchAllAssociative();
 		$cursor->closeCursor();
 
 		$this->assertCount(1, $data);
