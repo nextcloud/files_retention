@@ -197,6 +197,23 @@ class RetentionJob extends TimedJob {
 		throw new NotPermittedException();
 	}
 
+	/**
+	 * The trash bin only moves files to the trash when the legacy filesystem is
+	 * set up for their owner, so set it up for the owner of each node before deleting it.
+	 */
+	private function setupFilesystemForOwner(Node $node): void {
+		$owner = $node->getOwner()?->getUID();
+		if ($owner === null) {
+			return;
+		}
+
+		$root = '/' . $owner . '/files';
+		if (Filesystem::getRoot() !== $root) {
+			Filesystem::tearDown();
+			Filesystem::init($owner, $root);
+		}
+	}
+
 	protected function getDateFromNode(Node $node, int $timeAfter): \DateTime {
 		$time = new \DateTime();
 
@@ -221,6 +238,7 @@ class RetentionJob extends TimedJob {
 		if ($time < $deleteBefore) {
 			$this->logger->debug('Expiring file ' . $node->getId());
 			try {
+				$this->setupFilesystemForOwner($node);
 				$fileId = $node->getId();
 				$owner = $node->getOwner()?->getUID();
 				$node->delete();
