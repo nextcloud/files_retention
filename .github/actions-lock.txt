@@ -24,3 +24,4 @@ f49fadcc0705a0f1a0ddd5335f8f1484 update-nextcloud-ocp.yml
 24eeefce30ee7ccc4c1b14c41b8adbeb npm-build.yml
 0ff0efd6f3f30dba409986cfa0855be3 fixup.yml
 7ba4e6b584196dc093441c7a7c86d13c release-relay.yml
+4d9093262d8e4cd6b49eb1b2fca074ca rector-apply.yml
